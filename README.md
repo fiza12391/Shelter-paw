@@ -59,22 +59,6 @@ Every protected route checks the role on the server; a direct URL as the
 wrong role returns **403**. The dashboard is per-role (adopters see their own
 applications; staff see vaccinations due, critical cases, low stock, finance).
 
-## Demo logins (created by `migrate.py`, idempotent)
-
-| Role | Email | Password |
-| --- | --- | --- |
-| Super Admin | `superadmin@shelter.local` | `super123` |
-| Admin | `admin@shelter.local` | `admin123` |
-| Shelter Manager | `manager@shelter.local` | `manager123` |
-| Veterinarian | `vet@shelter.local` | `vet123` |
-| Staff | `staff@shelter.local` | `staff123` |
-| Volunteer | `volunteer@shelter.local` | `volunteer123` |
-| Adopter | `adopter@shelter.local` | `adopter123` |
-| Adopter (student) | `ayesha@student.uol.edu.pk` | `student123` |
-| Adopter (student) | `bilal@student.uol.edu.pk` | `student123` |
-| Adopter (student) | `hira@student.uol.edu.pk` | `student123` |
-| Adopter (student) | `danish@student.uol.edu.pk` | `student123` |
-
 New sign-ups join as Adopters; an admin promotes them under **Users & Roles**.
 
 ## Security
@@ -226,8 +210,6 @@ curl -s -o /dev/null -w "%{http_code}\n" http://localhost:5003/   # expect 200
   the app generates a random key and persists it to `.secret_key` inside
   the container — sessions then reset whenever the container is replaced.
   No secret is baked into the image.
-- **Demo logins** in the container are the same as in the table above
-  (created by `migrate.py` on first start).
 - **Uploads:** animal photos are stored outside the app folder in
   `../animal-shelter-uploads/` (`/animal-shelter-uploads` in the container).
   For uploads to survive container replacement, mount it as a volume:

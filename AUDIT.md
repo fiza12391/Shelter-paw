@@ -22,4 +22,4 @@ Live: http://3.26.226.123:5003 (port 5003, service animal-shelter). Stack: Flask
 
 ## Data to preserve
 - Existing SQLite DB (`shelter.db`) and all seeded rows. Migrate with ALTER TABLE / new tables; never wipe. Seed additions must be idempotent.
-- Existing demo logins must keep working (admin admin@shelter.local / admin123; students ayesha@, bilal@, hira@, danish@student.uol.edu.pk / student123).
+- Existing demo logins must keep working (the seeded role and student accounts).
