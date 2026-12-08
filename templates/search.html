@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% block title %}Search{% endblock %}
+{% block content %}<h1>Search results{% if q %} for “{{ q }}”{% endif %}</h1>
+{% if not q %}<p class="hint">Type a name, breed, person or donor above to search animals, people and donations.</p>{% endif %}
+<h2>Animals ({{ animals|length }})</h2>
+{% if animals %}<div class="grid">{% for animal in animals %}{% include "animal_card.html" %}{% endfor %}</div>{% else %}<p class="hint">No animals matched.</p>{% endif %}
+<h2>People ({{ users|length }})</h2>
+{% if users %}<div class="table-wrap"><table><tr><th>Name</th><th>Email</th><th>Role</th></tr>
+{% for u in users %}<tr><td>{{ u.name }}</td><td>{{ u.email }}</td><td>{{ u.role }}</td></tr>{% endfor %}</table></div>{% endif %}
+<h2>Donations ({{ donations|length }})</h2>
+{% if donations %}<div class="table-wrap"><table><tr><th>Donor</th><th>Amount</th><th>Date</th><th>Notes</th></tr>
+{% for d in donations %}<tr><td>{{ d.donor_name }}</td><td>PKR {{ d.amount }}</td><td>{{ d.donation_date }}</td><td>{{ d.notes or '—' }}</td></tr>{% endfor %}</table></div>{% endif %}
+{% endblock %}

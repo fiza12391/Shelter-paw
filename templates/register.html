@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% block title %}Sign up — {{ shelter_name }}{% endblock %}
+{% block content %}<div class="auth"><div class="panel"><h1>Create an account</h1>
+<p class="hint">New accounts join as Adopters. Staff roles are assigned by an admin.</p>
+<form class="form" method="post" action="{{ url_for('register') }}">
+<input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+<label>Full name<input type="text" name="name" required></label>
+<label>Email<input type="email" name="email" required></label>
+<label>Password (at least 6 characters)<input type="password" name="password" required minlength="6"></label>
+<button class="btn" type="submit">Create account</button></form>
+<p class="hint">Already have an account? <a href="{{ url_for('login') }}">Log in</a>.</p>
+</div></div>{% endblock %}

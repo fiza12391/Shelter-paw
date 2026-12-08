@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% block title %}Edit {{ animal.name }}{% endblock %}
+{% block content %}<h1>Edit {{ animal.name }} <span class="hint">{{ animal.animal_code or '' }}</span></h1>
+<form class="form" method="post" action="{{ url_for('admin_edit_animal', animal_id=animal.id) }}">
+<input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+<label>Name<input type="text" name="name" value="{{ animal.name }}" required></label>
+<label>Species<select name="species" required>{% for s in species_list %}<option value="{{ s }}" {% if animal.species == s %}selected{% endif %}>{{ s | capitalize }}</option>{% endfor %}</select></label>
+<label>Breed<input type="text" name="breed" value="{{ animal.breed }}" required></label>
+<label>Age (years)<input type="number" name="age" step="0.1" min="0" value="{{ animal.age_years }}" required></label>
+<label>Gender<select name="gender" required><option value="male" {% if animal.gender == 'male' %}selected{% endif %}>Male</option><option value="female" {% if animal.gender == 'female' %}selected{% endif %}>Female</option></select></label>
+<label>Health status<input type="text" name="health_status" value="{{ animal.health_status }}" required></label>
+<label>Vaccination status<select name="vaccination_status" required>{% for v in vaccination %}<option value="{{ v }}" {% if animal.vaccination_status == v %}selected{% endif %}>{{ v | capitalize }}</option>{% endfor %}</select></label>
+<label>Intake date<input type="date" name="intake_date" value="{{ animal.intake_date }}" required></label>
+<label>Status<select name="status" required>{% for st in statuses %}<option value="{{ st }}" {% if animal.status == st %}selected{% endif %}>{{ st | capitalize }}</option>{% endfor %}</select></label>
+<label>Kennel<select name="kennel_id"><option value="">— none —</option>{% for k in kennels %}<option value="{{ k.id }}" {% if animal.kennel_id == k.id %}selected{% endif %}>{{ k.name }} ({{ k.area }})</option>{% endfor %}</select></label>
+<label>Description<textarea name="description" rows="4" required>{{ animal.description }}</textarea></label>
+<button class="btn" type="submit">Save changes</button>
+<a class="btn btn-outline" href="{{ url_for('animal_detail', animal_id=animal.id) }}">Cancel</a></form>{% endblock %}

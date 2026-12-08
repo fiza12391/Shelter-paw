@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% block title %}Our Team{% endblock %}
+{% block content %}<h1>Our team</h1><p>The staff and volunteers who run the shelter.</p>
+<form class="filters" method="get" action="{{ url_for('staff_list') }}">
+<label>Search<input type="text" name="q" value="{{ q }}" placeholder="Name or role…"></label>
+<button class="btn" type="submit">Search</button></form>
+{% if staff %}<div class="grid">{% for m in staff %}<div class="card"><div class="card-body">
+<h3>{{ m.name }}</h3><span class="badge staff-role">{{ m.role }}</span>
+{% if m.is_volunteer %}<span class="badge volunteer">Volunteer</span>{% endif %}
+<span class="badge">{{ m.status or 'active' }}</span>
+<p class="meta">Shift: {{ m.shift }}</p><p class="meta">Phone: {{ m.phone }}</p>
+<p class="meta">{{ m.email or '' }}</p></div></div>{% endfor %}</div>
+<div class="pagination">{% if page > 1 %}<a href="{{ url_for('staff_list', q=q, page=page-1) }}">← Previous</a>{% endif %}
+<span class="current">Page {{ page }} of {{ pages }}</span>
+{% if page < pages %}<a href="{{ url_for('staff_list', q=q, page=page+1) }}">Next →</a>{% endif %}</div>
+{% else %}<div class="empty">No team members found.</div>{% endif %}{% endblock %}

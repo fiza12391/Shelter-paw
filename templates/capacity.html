@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% block title %}Shelter Capacity{% endblock %}
+{% block content %}<h1>Shelter capacity</h1>
+<div class="stats"><div class="stat"><strong>{{ total_occ }}/{{ total_cap }}</strong><span>animals housed / total capacity</span></div>
+<div class="stat"><strong>{{ total_cap - total_occ }}</strong><span>free places</span></div></div>
+{% for k in rows %}<div class="panel"><h2>{{ k.name }}</h2><p>{{ k.area }} — {{ k.occupied }} of {{ k.capacity }} occupied ({{ (100*k.occupied/k.capacity)|int if k.capacity else 0 }}%)</p>
+<div class="cap-bar"><i class="{{ 'full' if k.capacity and k.occupied >= k.capacity else '' }}" style="width:{{ (100*k.occupied/k.capacity)|int if k.capacity else 0 }}%"></i></div>
+{% if k.capacity and k.occupied >= k.capacity %}<p class="flash error">This area is full.</p>{% endif %}</div>{% endfor %}
+<p><a class="btn" href="{{ url_for('module_list', slug='kennels') }}">Manage kennels</a></p>{% endblock %}

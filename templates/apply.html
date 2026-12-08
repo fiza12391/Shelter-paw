@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% block title %}Apply to adopt {{ animal.name }}{% endblock %}
+{% block content %}<h1>Apply to adopt {{ animal.name }}</h1>
+<p>{{ animal.breed }} · {{ animal.age_years }} yr{{ 's' if animal.age_years != 1 }} · {{ animal.gender }} · {{ animal.health_status }} · {{ animal.vaccination_status | capitalize }}</p>
+<form class="form" method="post" action="{{ url_for('apply', animal_id=animal.id) }}">
+<input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+<label>Your full name<input type="text" name="name" value="{{ user.name }}" required></label>
+<label>Phone number<input type="text" name="phone" placeholder="03xx-xxxxxxx" required></label>
+<label>Home address<input type="text" name="address" placeholder="House, street, area, city" required></label>
+<label>Why do you want to adopt {{ animal.name }}?<textarea name="reason" rows="4" required></textarea></label>
+<button class="btn" type="submit">Submit application</button>
+<a class="btn btn-outline" href="{{ url_for('animal_detail', animal_id=animal.id) }}">Cancel</a></form>
+{% endblock %}

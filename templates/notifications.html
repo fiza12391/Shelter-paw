@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% block title %}Notifications{% endblock %}
+{% block content %}<h1>Notifications</h1>
+<form class="inline-form" method="post" action="{{ url_for('notif_read_all') }}">
+<input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="btn btn-small" type="submit">Mark all as read</button></form>
+{% if rows %}<div class="table-wrap"><table><tr><th>Title</th><th>Message</th><th>When</th><th>Status</th><th></th></tr>
+{% for n in rows %}<tr><td><strong>{{ n.title }}</strong></td><td>{{ n.message }}</td><td>{{ n.created_at }}</td>
+<td>{{ 'Read' if n.is_read else 'Unread' }}</td>
+<td>{% if n.link %}<a class="btn-small" href="{{ n.link }}">Open</a>{% endif %}
+{% if not n.is_read %}<form class="inline-form" method="post" action="{{ url_for('notif_read', nid=n.id) }}">
+<input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="btn btn-small" type="submit">Mark read</button></form>{% endif %}</td></tr>{% endfor %}</table></div>
+{% else %}<div class="empty">No notifications yet.</div>{% endif %}{% endblock %}

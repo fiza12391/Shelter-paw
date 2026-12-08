@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% block title %}Adoption Contract #{{ c.id }}{% endblock %}
+{% block content %}<div class="panel"><h1>Adoption Contract #{{ c.id }}</h1>
+<p><strong>Status:</strong> <span class="badge {{ c.status }}">{{ c.status }}</span> · <strong>Signed:</strong> {{ c.signed_date or '—' }}</p>
+<p><strong>Animal:</strong> {{ c.animal_name }} ({{ c.animal_code or '' }}) — {{ c.species }}, {{ c.breed }}</p>
+<p><strong>Adopter:</strong> {{ c.adopter_name }} ({{ c.adopter_email }})</p>
+<p><strong>Address:</strong> {{ c.address }}</p><p><strong>Phone:</strong> {{ c.phone }}</p>
+<h2>Terms</h2><p>{{ c.terms }}</p>
+<p class="hint">Adopter signature: ______________________ &nbsp;&nbsp; Shelter representative: ______________________</p>
+<p><a class="btn" href="{{ url_for('contract_pdf', cid=c.id) }}">Download PDF</a>
+<button class="btn btn-outline" onclick="window.print()">Print</button></p></div>{% endblock %}

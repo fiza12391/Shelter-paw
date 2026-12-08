@@ -1,0 +1,28 @@
+{% extends "base.html" %}{% block title %}Home — {{ shelter_name }}{% endblock %}
+{% block content %}
+<section class="hero"><h1>Every animal deserves a home</h1>
+<p>Rescued dogs, cats, a rabbit and a parrot are waiting for a family. Browse them, meet them, and apply to adopt.</p>
+<div class="hero-buttons"><a class="btn" href="{{ url_for('browse') }}">Find a Pet</a>
+<a class="btn btn-secondary" href="{{ url_for('staff_list') }}">Meet Our Team</a>
+{% if user %}<a class="btn btn-outline" href="{{ url_for('dashboard') }}">Open Dashboard</a>{% endif %}</div>
+<div class="stats">
+<div class="stat"><strong>{{ counts.total or 0 }}</strong><span>animals in care</span></div>
+<div class="stat"><strong>{{ counts.available or 0 }}</strong><span>available to adopt</span></div>
+<div class="stat"><strong>{{ counts.adopted or 0 }}</strong><span>adopted</span></div>
+<div class="stat"><strong>{{ counts.foster or 0 }}</strong><span>in foster care</span></div>
+<div class="stat"><strong>{{ counts.medical_hold or 0 }}</strong><span>on medical hold</span></div>
+<div class="stat"><strong>{{ counts.pending_apps or 0 }}</strong><span>pending applications</span></div>
+</div></section>
+{% if vacc_overdue %}<div class="panel"><h2>⚠ Vaccinations overdue ({{ vacc_overdue|length }})</h2>
+{% for v in vacc_overdue %}<p><a href="{{ url_for('animal_detail', animal_id=v.animal_id) }}">{{ v.animal_name }}</a> — {{ v.vaccine_name }}, due {{ v.due_date }}</p>{% endfor %}</div>{% endif %}
+{% if critical %}<div class="panel"><h2>🚨 Critical care cases</h2>
+{% for c in critical %}<p><a href="{{ url_for('animal_detail', animal_id=c.animal_id) }}">{{ c.animal_name }}</a> — {{ c.severity }}: {{ c.description }}</p>{% endfor %}</div>{% endif %}
+<div class="panel"><h2>Shelter capacity</h2>
+{% for k in kennels %}<p>{{ k.name }} — {{ k.occupied }}/{{ k.capacity }} occupied</p>
+<div class="cap-bar"><i style="width:{{ (100*k.occupied/k.capacity)|int if k.capacity else 0 }}%"></i></div>{% endfor %}</div>
+<h2>Available now</h2>
+{% if available %}<div class="grid">{% for animal in available %}{% include "animal_card.html" %}{% endfor %}</div>
+{% else %}<div class="empty">No animals are available for adoption right now. Please check back soon.</div>{% endif %}
+<h2>New arrivals</h2>
+{% if recent %}<div class="grid">{% for animal in recent %}{% include "animal_card.html" %}{% endfor %}</div>{% endif %}
+{% endblock %}

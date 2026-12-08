@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% block title %}Log in — {{ shelter_name }}{% endblock %}
+{% block content %}<div class="auth"><div class="panel"><h1>Welcome back</h1>
+<p class="hint">Log in to apply to adopt, or to run the shelter.</p>
+<form class="form" method="post" action="{{ url_for('login') }}">
+<input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+<label>Email<input type="email" name="email" required></label>
+<label>Password<input type="password" name="password" required></label>
+<button class="btn" type="submit">Log in</button></form>
+<p class="hint">No account yet? <a href="{{ url_for('register') }}">Sign up</a>.</p>
+</div></div>{% endblock %}

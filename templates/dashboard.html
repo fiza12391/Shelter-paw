@@ -1,0 +1,47 @@
+{% extends "base.html" %}{% block title %}Dashboard — {{ shelter_name }}{% endblock %}
+{% block content %}<h1>Dashboard <span class="hint">· {{ role_label }}</span></h1>
+<div class="stats">
+<div class="stat"><strong>{{ counts.total or 0 }}</strong><span>animals in care</span></div>
+<div class="stat"><strong>{{ counts.available or 0 }}</strong><span>available</span></div>
+<div class="stat"><strong>{{ counts.adopted or 0 }}</strong><span>adopted</span></div>
+<div class="stat"><strong>{{ counts.foster or 0 }}</strong><span>in foster care</span></div>
+<div class="stat"><strong>{{ counts.medical_hold or 0 }}</strong><span>on medical hold</span></div>
+<div class="stat"><strong>{{ counts.pending_apps or 0 }}</strong><span>pending applications</span></div>
+</div>
+<div class="two-col">
+<div class="panel"><h2>Animals by status</h2>{{ donut_svg | safe }}</div>
+<div class="panel"><h2>Medical treatments over time</h2>{{ bar_svg | safe }}
+<p class="hint">Treatments per month, from live medical records.</p></div></div>
+<div class="two-col">
+<div class="panel"><h2>⚠ Vaccinations overdue ({{ vacc_overdue|length }})</h2>
+{% if vacc_overdue %}{% for v in vacc_overdue %}<p><a href="{{ url_for('animal_detail', animal_id=v.animal_id) }}">{{ v.animal_name }}</a> — {{ v.vaccine_name }}, due {{ v.due_date }}</p>{% endfor %}
+{% else %}<p class="hint">Nothing overdue. Good work.</p>{% endif %}
+<h3>Due in the next 14 days ({{ vacc_due|length }})</h3>
+{% for v in vacc_due %}<p><a href="{{ url_for('animal_detail', animal_id=v.animal_id) }}">{{ v.animal_name }}</a> — {{ v.vaccine_name }}, due {{ v.due_date }}</p>{% endfor %}
+<p><a class="btn btn-small" href="{{ url_for('module_list', slug='vaccinations') }}">All vaccinations</a></p></div>
+<div class="panel"><h2>🚨 Critical care ({{ critical|length }})</h2>
+{% if critical %}{% for c in critical %}<p><a href="{{ url_for('animal_detail', animal_id=c.animal_id) }}">{{ c.animal_name }}</a> — <strong>{{ c.severity }}</strong>: {{ c.description }} ({{ c.status }})</p>{% endfor %}
+{% else %}<p class="hint">No open critical cases.</p>{% endif %}
+<p><a class="btn btn-small" href="{{ url_for('module_list', slug='critical') }}">Critical care board</a></p>
+<h3>Low stock ({{ low_stock|length }})</h3>
+{% for i in low_stock %}<p>{{ i.name }} — {{ i.quantity }} {{ i.unit }} left (threshold {{ i.low_threshold }})</p>{% endfor %}
+{% if not low_stock %}<p class="hint">No low-stock items.</p>{% endif %}</div></div>
+<div class="two-col">
+<div class="panel"><h2>Upcoming vet appointments</h2>
+{% if appts %}{% for a in appts %}<p>{{ a.appt_date }} {{ a.appt_time }} — <a href="{{ url_for('animal_detail', animal_id=a.animal_id) }}">{{ a.animal_name }}</a> with {{ a.vet_name or '—' }}: {{ a.reason }}</p>{% endfor %}
+{% else %}<p class="hint">No upcoming appointments.</p>{% endif %}</div>
+<div class="panel"><h2>Finances</h2>
+<p>Donations received: <strong>PKR {{ totals.donations | int }}</strong></p>
+<p>Ledger income: <strong>PKR {{ totals.income | int }}</strong> · Ledger expenses: <strong>PKR {{ totals.expense | int }}</strong></p>
+<p>Net: <strong>PKR {{ (totals.income - totals.expense) | int }}</strong></p>
+<p><a class="btn btn-small" href="{{ url_for('module_list', slug='donations') }}">Donations</a>
+<a class="btn btn-small" href="{{ url_for('module_list', slug='finances') }}">Ledger</a></p></div></div>
+<div class="panel"><h2>Shelter capacity</h2>
+{% for k in kennels %}<p>{{ k.name }} ({{ k.area }}) — {{ k.occupied }}/{{ k.capacity }} occupied</p>
+<div class="cap-bar"><i class="{{ 'full' if k.capacity and k.occupied >= k.capacity else '' }}" style="width:{{ (100*k.occupied/k.capacity)|int if k.capacity else 0 }}%"></i></div>{% endfor %}</div>
+{% if my_apps %}<div class="panel"><h2>My applications</h2>
+{% for a in my_apps %}<p>{{ a.animal_name }} — <span class="badge app-{{ a.status }}">{{ a.status }}</span> ({{ a.created_at[:10] }})</p>{% endfor %}</div>{% endif %}
+<div class="panel"><h2>Recent activity</h2>
+{% if feed %}{% for f in feed %}<p class="hint">{{ f.created_at }} — <strong>{{ f.user_name or 'System' }}</strong>: {{ f.action }} {{ f.details or '' }}</p>{% endfor %}
+{% else %}<p class="hint">No activity yet.</p>{% endif %}</div>
+{% endblock %}

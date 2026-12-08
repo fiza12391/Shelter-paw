@@ -1,0 +1,62 @@
+{% extends "base.html" %}{% block title %}{{ animal.name }} — {{ shelter_name }}{% endblock %}
+{% block content %}
+<h1>{{ animal.name }}
+<span class="badge species">{{ animal.species | capitalize }}</span>
+<span class="badge status-{{ animal.status | replace(' ', '-') }}">{{ animal.status }}</span>
+{% if animal.animal_code %}<span class="hint">{{ animal.animal_code }}</span>{% endif %}</h1>
+<div class="detail"><div>
+{% if animal.photo_filename %}<img src="{{ url_for('uploaded_file', filename=animal.photo_filename) }}" alt="{{ animal.name }}">{% endif %}
+<ul class="facts">
+<li><strong>Breed:</strong> {{ animal.breed }}</li>
+<li><strong>Age:</strong> {{ animal.age_years }} year{{ 's' if animal.age_years != 1 }}</li>
+<li><strong>Gender:</strong> {{ animal.gender | capitalize }}</li>
+<li><strong>Health:</strong> {{ animal.health_status }}</li>
+<li><strong>Vaccination:</strong> {{ animal.vaccination_status | capitalize }}</li>
+<li><strong>Intake date:</strong> {{ animal.intake_date }}</li>
+<li><strong>Status:</strong> {{ animal.status | capitalize }}</li>
+<li><strong>Kennel:</strong> {{ animal.kennel_name or '—' }}</li>
+</ul><p>{{ animal.description }}</p>
+{% if intake %}<p class="hint"><strong>Rescue:</strong> found at {{ intake.found_location }} ({{ intake.intake_date }}), condition: {{ intake.condition or '—' }}. Rescuer: {{ intake.rescuer_name or '—' }}.</p>{% endif %}
+{% if foster %}<p class="notice">In foster care with {{ foster.family_name }} since {{ foster.start_date }}.</p>{% endif %}
+{% if crit %}<p class="notice"><strong>Critical care:</strong> {% for c in crit %}{{ c.severity }} — {{ c.description }} ({{ c.status }}). {% endfor %}</p>{% endif %}
+</div><div>
+{% if animal.status == 'available' %}
+{% if my_application %}<div class="notice"><strong>Your application for {{ animal.name }} is {{ my_application.status }}.</strong>
+<p class="hint">Submitted {{ my_application.created_at[:10] }}. Manage it from <a href="{{ url_for('my_applications') }}">My Applications</a>.</p></div>
+{% elif user %}<a class="btn" href="{{ url_for('apply', animal_id=animal.id) }}">Apply to Adopt {{ animal.name }}</a>
+{% else %}<div class="notice">Please <a href="{{ url_for('login') }}">log in</a> to apply to adopt {{ animal.name }}.</div>{% endif %}
+{% elif animal.status == 'adopted' %}<div class="notice">{{ animal.name }} has found a forever home!</div>
+{% elif animal.status == 'foster' %}<div class="notice">{{ animal.name }} is currently in foster care.</div>
+{% else %}<div class="notice">{{ animal.name }} is on medical hold while recovering. Check back soon.</div>{% endif %}
+{% if user and user_role in ['super_admin','admin','manager','veterinarian','staff'] %}
+<p style="margin-top:16px"><a class="btn btn-small" href="{{ url_for('admin_edit_animal', animal_id=animal.id) }}">Edit details</a>
+<a class="btn btn-small btn-secondary" href="{{ url_for('admin_add_medical', animal_id=animal.id) }}">Add medical record</a>
+<a class="btn btn-small btn-outline" href="{{ url_for('medical_pdf', animal_id=animal.id) }}">Medical report (PDF)</a></p>
+<form class="form" method="post" action="{{ url_for('upload_photo', animal_id=animal.id) }}" enctype="multipart/form-data" style="margin-top:14px">
+<input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+<label>Animal photo (PNG/JPG/WebP, max 2 MB)<input type="file" name="photo" accept=".png,.jpg,.jpeg,.webp" required></label>
+<button class="btn btn-small" type="submit">Upload photo</button></form>
+{% endif %}</div></div>
+<h2>Medical records</h2>
+{% if records %}<div class="table-wrap"><table><tr><th>Date</th><th>Treatment</th><th>Vet</th><th>Notes</th>
+{% if user and user_role in ['super_admin','admin','manager','veterinarian','staff'] %}<th>Actions</th>{% endif %}</tr>
+{% for r in records %}<tr><td>{{ r.record_date }}</td><td>{{ r.treatment }}</td><td>{{ r.vet }}</td><td>{{ r.notes or '—' }}</td>
+{% if user and user_role in ['super_admin','admin','manager','veterinarian','staff'] %}<td>
+<a class="btn-small" href="{{ url_for('admin_edit_medical', record_id=r.id) }}">Edit</a>
+<form class="inline-form" method="post" action="{{ url_for('admin_delete_medical', record_id=r.id) }}" onsubmit="return confirm('Delete this medical record?');">
+<input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="btn btn-small btn-danger" type="submit">Delete</button></form></td>{% endif %}</tr>{% endfor %}</table></div>
+{% else %}<p>No medical records yet for {{ animal.name }}.</p>{% endif %}
+<h2>Vaccinations</h2>
+{% if vacs %}<div class="table-wrap"><table><tr><th>Vaccine</th><th>Due</th><th>Given</th><th>Status</th><th>Vet</th></tr>
+{% for v in vacs %}<tr><td>{{ v.vaccine_name }}</td><td>{{ v.due_date }}</td><td>{{ v.administered_date or '—' }}</td><td><span class="badge {{ v.status }}">{{ v.status }}</span></td><td>{{ v.vet_name or '—' }}</td></tr>{% endfor %}</table></div>
+{% else %}<p>No vaccination schedule yet.</p>{% endif %}
+<h2>Prescriptions</h2>
+{% if presc %}<div class="table-wrap"><table><tr><th>Medicine</th><th>Dosage</th><th>Frequency</th><th>Dates</th><th>Outcome</th><th>Vet</th></tr>
+{% for p in presc %}<tr><td>{{ p.medicine }}</td><td>{{ p.dosage }}</td><td>{{ p.frequency or '—' }}</td><td>{{ p.start_date or '—' }} → {{ p.end_date or '—' }}</td><td>{{ p.outcome or '—' }}</td><td>{{ p.vet_name or '—' }}</td></tr>{% endfor %}</table></div>
+{% else %}<p>No prescriptions yet.</p>{% endif %}
+<h2>Feeding schedule</h2>
+{% if feed %}<div class="table-wrap"><table><tr><th>Food</th><th>Amount</th><th>Times</th><th>Notes</th></tr>
+{% for f in feed %}<tr><td>{{ f.food }}</td><td>{{ f.amount or '—' }}</td><td>{{ f.times }}</td><td>{{ f.notes or '—' }}</td></tr>{% endfor %}</table></div>
+{% else %}<p>No feeding schedule yet.</p>{% endif %}
+<p><a href="{{ url_for('browse') }}">← Back to all animals</a></p>
+{% endblock %}

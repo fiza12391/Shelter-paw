@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% block title %}My Applications{% endblock %}
+{% block content %}<h1>My adoption applications</h1>
+{% if applications %}<div class="table-wrap"><table><tr><th>Animal</th><th>Applied</th><th>Status</th><th>Actions</th></tr>
+{% for ap in applications %}<tr><td><a href="{{ url_for('animal_detail', animal_id=ap.animal_id) }}">{{ ap.animal_name }}</a> ({{ ap.species }})</td>
+<td>{{ ap.created_at[:10] }}</td><td><span class="badge app-{{ ap.status }}">{{ ap.status }}</span></td>
+<td>{% if ap.status == 'pending' %}
+<a class="btn-small" href="{{ url_for('edit_application', app_id=ap.id) }}">Edit</a>
+<form class="inline-form" method="post" action="{{ url_for('cancel_application', app_id=ap.id) }}" onsubmit="return confirm('Withdraw this application?');">
+<input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="btn btn-small btn-danger" type="submit">Withdraw</button></form>{% endif %}
+{% if ap.status == 'approved' %}<a class="btn-small" href="{{ url_for('contracts_list') }}">View contract</a>{% endif %}</td></tr>{% endfor %}</table></div>
+{% else %}<div class="empty">You have not applied to adopt any animal yet. <a href="{{ url_for('browse') }}">Find a pet</a>.</div>{% endif %}
+<h2>My adoption contracts</h2>
+{% if contracts %}<div class="table-wrap"><table><tr><th>Contract</th><th>Animal</th><th>Status</th><th>Signed</th><th></th></tr>
+{% for c in contracts %}<tr><td>#{{ c.id }}</td><td>{{ c.animal_name }}</td><td>{{ c.status }}</td><td>{{ c.signed_date or '—' }}</td>
+<td><a class="btn-small" href="{{ url_for('contract_view', cid=c.id) }}">View</a>
+<a class="btn-small" href="{{ url_for('contract_pdf', cid=c.id) }}">PDF</a></td></tr>{% endfor %}</table></div>
+{% else %}<p class="hint">No contracts yet — contracts appear once an application is approved.</p>{% endif %}
+{% endblock %}

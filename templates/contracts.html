@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% block title %}Adoption Contracts{% endblock %}
+{% block content %}<h1>Adoption contracts</h1>
+<p class="hint">Contracts are created from approved applications (Admin Panel → application → approve, then create the contract).</p>
+{% if rows %}<div class="table-wrap"><table><tr><th>Contract</th><th>Animal</th><th>Adopter</th><th>Status</th><th>Signed</th><th></th></tr>
+{% for c in rows %}<tr><td>#{{ c.id }}</td><td>{{ c.animal_name }}</td><td>{{ c.adopter_name }}</td><td><span class="badge {{ c.status }}">{{ c.status }}</span></td><td>{{ c.signed_date or '—' }}</td>
+<td><a class="btn-small" href="{{ url_for('contract_view', cid=c.id) }}">View</a>
+<a class="btn-small" href="{{ url_for('contract_pdf', cid=c.id) }}">PDF</a></td></tr>{% endfor %}</table></div>
+{% else %}<div class="empty">No contracts yet.</div>{% endif %}{% endblock %}

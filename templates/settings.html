@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% block title %}System Settings{% endblock %}
+{% block content %}<h1>System configuration</h1>
+<form class="form" method="post" action="{{ url_for('settings_page') }}">
+<input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+<label>Shelter name<input type="text" name="shelter_name" value="{{ settings.shelter_name or '' }}"></label>
+<label>Phone<input type="text" name="shelter_phone" value="{{ settings.shelter_phone or '' }}"></label>
+<label>Email<input type="email" name="shelter_email" value="{{ settings.shelter_email or '' }}"></label>
+<label>Address<input type="text" name="shelter_address" value="{{ settings.shelter_address or '' }}"></label>
+<label>Adoption fee (PKR)<input type="number" step="any" min="0" name="adoption_fee" value="{{ settings.adoption_fee or '' }}"></label>
+<label>Currency<input type="text" name="currency" value="{{ settings.currency or 'PKR' }}"></label>
+<button class="btn" type="submit">Save settings</button></form>{% endblock %}

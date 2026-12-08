@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% block title %}Edit {{ member.name }}{% endblock %}
+{% block content %}<h1>Edit {{ member.name }}</h1>
+<form class="form" method="post" action="{{ url_for('admin_edit_staff', staff_id=member.id) }}">
+<input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+<label>Full name<input type="text" name="name" value="{{ member.name }}" required></label>
+<label>Role<input type="text" name="role" value="{{ member.role }}" required></label>
+<label>Phone<input type="text" name="phone" value="{{ member.phone }}" required></label>
+<label>Email<input type="email" name="email" value="{{ member.email or '' }}"></label>
+<label>Shift<select name="shift" required>{% for s in ['Morning','Evening','Night'] %}<option value="{{ s }}" {% if member.shift == s %}selected{% endif %}>{{ s }}</option>{% endfor %}</select></label>
+<label>Status<select name="status">{% for s in ['active','on leave','inactive'] %}<option value="{{ s }}" {% if (member.status or 'active') == s %}selected{% endif %}>{{ s | capitalize }}</option>{% endfor %}</select></label>
+<label><input type="checkbox" name="is_volunteer" {% if member.is_volunteer %}checked{% endif %}> Volunteer (not paid staff)</label>
+<button class="btn" type="submit">Save changes</button>
+<a class="btn btn-outline" href="{{ url_for('admin') }}">Cancel</a></form>{% endblock %}

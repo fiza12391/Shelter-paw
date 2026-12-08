@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% block title %}Edit Medical Record — {{ record.animal_name }}{% endblock %}
+{% block content %}<h1>Edit medical record for {{ record.animal_name }}</h1>
+<form class="form" method="post" action="{{ url_for('admin_edit_medical', record_id=record.id) }}">
+<input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+<label>Date<input type="date" name="record_date" value="{{ record.record_date }}" required></label>
+<label>Treatment<input type="text" name="treatment" value="{{ record.treatment }}" required></label>
+<label>Vet<input type="text" name="vet" value="{{ record.vet }}" required></label>
+<label>Notes<textarea name="notes" rows="3">{{ record.notes or '' }}</textarea></label>
+<button class="btn" type="submit">Save changes</button>
+<a class="btn btn-outline" href="{{ url_for('animal_detail', animal_id=record.animal_id) }}">Cancel</a></form>{% endblock %}

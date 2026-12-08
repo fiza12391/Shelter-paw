@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% block title %}Edit application{% endblock %}
+{% block content %}<h1>Edit application for {{ app_row.animal_name }}</h1>
+<p class="hint">You can only edit an application while it is still pending.</p>
+<form class="form" method="post" action="{{ url_for('edit_application', app_id=app_row.id) }}">
+<input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+<label>Your full name<input type="text" name="name" value="{{ app_row.applicant_name }}" required></label>
+<label>Phone number<input type="text" name="phone" value="{{ app_row.phone }}" required></label>
+<label>Home address<input type="text" name="address" value="{{ app_row.address }}" required></label>
+<label>Why do you want to adopt {{ app_row.animal_name }}?<textarea name="reason" rows="4" required>{{ app_row.reason }}</textarea></label>
+<button class="btn" type="submit">Save changes</button>
+<a class="btn btn-outline" href="{{ url_for('my_applications') }}">Cancel</a></form>{% endblock %}

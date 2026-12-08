@@ -1,0 +1,19 @@
+{% extends "base.html" %}{% block title %}{{ 'Edit' if row else 'Add' }} — {{ mod.title }}{% endblock %}
+{% block content %}<h1>{{ 'Edit' if row else 'Add' }} — {{ mod.title }}</h1>
+<form class="form" method="post" action="{{ url_for('module_edit', slug=slug, rid=row.id) if row else url_for('module_add', slug=slug) }}">
+<input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+{% for name, label, ftype, req, opts in mod.fields %}
+<label>{{ label }}{% if req %} *{% endif %}
+{% if ftype == 'textarea' %}<textarea name="{{ name }}" rows="3" {% if req %}required{% endif %}>{{ row[name] if row else '' }}</textarea>
+{% elif ftype == 'select' %}<select name="{{ name }}" {% if req %}required{% endif %}>
+{% for val, lab in opts %}<option value="{{ val }}" {% if row and (row[name]|string) == (val|string) %}selected{% endif %}>{{ lab }}</option>{% endfor %}</select>
+{% elif ftype in ['animal','vet','donor','family'] %}<select name="{{ name }}" {% if req %}required{% endif %}>
+<option value="">— choose —</option>
+{% for oid, oname in options[ftype] %}<option value="{{ oid }}" {% if row and row[name] == oid %}selected{% endif %}>{{ oname }}</option>{% endfor %}</select>
+{% elif ftype == 'number' %}<input type="number" step="any" min="0" name="{{ name }}" value="{{ row[name] if row is not none and row[name] is not none else '' }}" {% if req %}required{% endif %}>
+{% elif ftype == 'date' %}<input type="date" name="{{ name }}" value="{{ row[name] if row else '' }}" {% if req %}required{% endif %}>
+{% elif ftype == 'time' %}<input type="time" name="{{ name }}" value="{{ row[name] if row else '' }}" {% if req %}required{% endif %}>
+{% else %}<input type="text" name="{{ name }}" value="{{ row[name] if row else '' }}" {% if req %}required{% endif %}>{% endif %}
+</label>{% endfor %}
+<button class="btn" type="submit">{{ 'Save changes' if row else 'Add record' }}</button>
+<a class="btn btn-outline" href="{{ url_for('module_list', slug=slug) }}">Cancel</a></form>{% endblock %}

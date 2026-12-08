@@ -1,0 +1,23 @@
+{% extends "base.html" %}{% block title %}Find a Pet — {{ shelter_name }}{% endblock %}
+{% block content %}<h1>Find a pet</h1><p>Search by name or breed, or filter by species and status.</p>
+<form class="filters" method="get" action="{{ url_for('browse') }}">
+<label>Search<input type="text" name="q" value="{{ filters.q }}" placeholder="e.g. Sheru, Labrador…"></label>
+<label>Species<select name="species"><option value="">All species</option>
+{% for s in species_list %}<option value="{{ s }}" {% if filters.species == s %}selected{% endif %}>{{ s | capitalize }}</option>{% endfor %}</select></label>
+<label>Status<select name="status"><option value="">All statuses</option>
+{% for st in statuses %}<option value="{{ st }}" {% if filters.status == st %}selected{% endif %}>{{ st | capitalize }}</option>{% endfor %}</select></label>
+<label>Sort by<select name="sort">
+<option value="intake_date" {% if sort=='intake_date' %}selected{% endif %}>Newest intake</option>
+<option value="name" {% if sort=='name' %}selected{% endif %}>Name</option>
+<option value="age_years" {% if sort=='age_years' %}selected{% endif %}>Age</option>
+<option value="species" {% if sort=='species' %}selected{% endif %}>Species</option></select></label>
+<label>Direction<select name="dir"><option value="desc" {% if direction=='desc' %}selected{% endif %}>Descending</option>
+<option value="asc" {% if direction=='asc' %}selected{% endif %}>Ascending</option></select></label>
+<button class="btn" type="submit">Search</button><a class="btn btn-outline" href="{{ url_for('browse') }}">Clear</a></form>
+{% if animals %}<p class="hint">{{ total }} animal{{ 's' if total != 1 }} found.</p>
+<div class="grid">{% for animal in animals %}{% include "animal_card.html" %}{% endfor %}</div>
+<div class="pagination">{% if page > 1 %}<a href="{{ url_for('browse', q=filters.q, species=filters.species, status=filters.status, sort=sort, dir=direction, page=page-1) }}">← Previous</a>{% endif %}
+<span class="current">Page {{ page }} of {{ pages }}</span>
+{% if page < pages %}<a href="{{ url_for('browse', q=filters.q, species=filters.species, status=filters.status, sort=sort, dir=direction, page=page+1) }}">Next →</a>{% endif %}</div>
+{% else %}<div class="empty">No animals match your search. <a href="{{ url_for('browse') }}">Clear the filters</a> to see them all.</div>{% endif %}
+{% endblock %}

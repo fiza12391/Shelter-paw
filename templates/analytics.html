@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% block title %}Health Analytics{% endblock %}
+{% block content %}<h1>Health analytics</h1><p class="hint">All charts are rendered on the server from live database data — no external chart service.</p>
+<div class="panel"><h2>Animals by health status</h2>{{ health_svg | safe }}
+{% for h in health %}<p>{{ h.health_status }}: <strong>{{ h.c }}</strong></p>{% endfor %}</div>
+<div class="panel"><h2>Animals by species</h2>{{ species_svg | safe }}</div>
+<div class="panel"><h2>Treatments over time</h2>{{ monthly_svg | safe }}
+{% for m in monthly %}<p>{{ m.m }}: <strong>{{ m.c }}</strong> treatments</p>{% endfor %}</div>
+<div class="two-col">
+<div class="panel"><h2>Vaccinations due soon</h2>{% for v in due %}<p>{{ v.animal_name }} — {{ v.vaccine_name }}, due {{ v.due_date }}</p>{% else %}<p class="hint">None due in the next 14 days.</p>{% endfor %}</div>
+<div class="panel"><h2>Vaccinations overdue</h2>{% for v in over %}<p>{{ v.animal_name }} — {{ v.vaccine_name }}, due {{ v.due_date }}</p>{% else %}<p class="hint">Nothing overdue.</p>{% endfor %}</div></div>
+{% endblock %}

@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}{{ shelter_name }} — Animal Welfare ERP{% endblock %}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<script>(function(){var t=localStorage.getItem('pc-theme');if(t){document.documentElement.setAttribute('data-theme',t);}})();
+function toggleTheme(){var d=document.documentElement;var n=d.getAttribute('data-theme')==='dark'?'light':'dark';d.setAttribute('data-theme',n);localStorage.setItem('pc-theme',n);}</script>
+</head>
+<body><div class="layout">
+<aside class="sidebar">
+<a class="logo" href="{{ url_for('index') }}">&#128062; Paws &amp; Care<small>{{ shelter_name }} · Animal Welfare ERP</small></a>
+<nav>
+<a href="{{ url_for('index') }}">Home</a>
+<a href="{{ url_for('browse') }}">Find a Pet</a>
+<a href="{{ url_for('module_list', slug='lost-found') }}">Lost &amp; Found</a>
+<a href="{{ url_for('staff_list') }}">Our Team</a>
+{% if user %}
+<div class="nav-section">My space</div>
+<a href="{{ url_for('dashboard') }}">My Dashboard</a>
+<a href="{{ url_for('my_applications') }}">My Applications</a>
+<a href="{{ url_for('contracts_list') }}">My Contracts</a>
+<a href="{{ url_for('notifications') }}">Notifications{% if unread_notif %} ({{ unread_notif }}){% endif %}</a>
+<a href="{{ url_for('profile') }}">Profile &amp; Settings</a>
+{% if user_role in ['super_admin','admin','manager','veterinarian','staff'] %}
+<div class="nav-section">Shelter</div>
+<a href="{{ url_for('admin') }}">Admin Panel</a>
+<a href="{{ url_for('module_list', slug='vets') }}">Veterinarians</a>
+<a href="{{ url_for('module_list', slug='vaccinations') }}">Vaccinations</a>
+<a href="{{ url_for('module_list', slug='prescriptions') }}">Prescriptions</a>
+<a href="{{ url_for('module_list', slug='appointments') }}">Appointments</a>
+<a href="{{ url_for('module_list', slug='foster-families') }}">Foster Families</a>
+<a href="{{ url_for('module_list', slug='foster-placements') }}">Foster Placements</a>
+<a href="{{ url_for('module_list', slug='intakes') }}">Rescue &amp; Intake</a>
+<a href="{{ url_for('module_list', slug='feeding') }}">Feeding</a>
+<a href="{{ url_for('module_list', slug='inventory') }}">Inventory</a>
+<a href="{{ url_for('module_list', slug='donors') }}">Donors</a>
+<a href="{{ url_for('module_list', slug='donations') }}">Donations</a>
+<a href="{{ url_for('module_list', slug='finances') }}">Finance Ledger</a>
+<a href="{{ url_for('module_list', slug='kennels') }}">Kennels</a>
+<a href="{{ url_for('module_list', slug='critical') }}">Critical Care</a>
+<a href="{{ url_for('analytics') }}">Health Analytics</a>
+<a href="{{ url_for('capacity_page') }}">Capacity</a>
+{% endif %}
+{% if user_role in ['super_admin','admin'] %}
+<div class="nav-section">Administration</div>
+<a href="{{ url_for('users_list') }}">Users &amp; Roles</a>
+<a href="{{ url_for('audit_log') }}">Audit Log</a>
+<a href="{{ url_for('settings_page') }}">System Settings</a>
+{% endif %}
+{% if user_role == 'super_admin' %}<a href="{{ url_for('activity_feed') }}">Activity Feed</a>{% endif %}
+{% endif %}
+</nav>
+</aside>
+<main class="main"><div class="container">
+<div class="topbar">
+<form class="searchbar" method="get" action="{{ url_for('global_search') if user else url_for('browse') }}">
+<input type="text" name="q" placeholder="Search animals, people, donations…" aria-label="Search">
+<button class="btn btn-small" type="submit">Search</button></form>
+<span class="spacer"></span>
+<button class="btn btn-small btn-ghost" type="button" onclick="toggleTheme()">&#9788; Dark / Light</button>
+{% if user %}<span class="hint">Hi, {{ user.name }} · {{ role_label }}</span>
+<a class="btn btn-small btn-outline" href="{{ url_for('logout') }}">Log out</a>
+{% else %}<a class="btn btn-small" href="{{ url_for('login') }}">Log in</a>
+<a class="btn btn-small btn-outline" href="{{ url_for('register') }}">Sign up</a>{% endif %}
+</div>
+<div class="content">
+{% with messages = get_flashed_messages(with_categories=true) %}{% if messages %}{% for category, message in messages %}
+<div class="flash {{ category }}">{{ message }}</div>{% endfor %}{% endif %}{% endwith %}
+{% block content %}{% endblock %}
+</div>
+<footer>{{ shelter_name }} — every animal deserves a home. Built with Flask + SQLite.</footer>
+</div></main></div></body></html>

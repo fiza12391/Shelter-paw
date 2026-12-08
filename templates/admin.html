@@ -1,0 +1,48 @@
+{% extends "base.html" %}{% block title %}Admin — {{ shelter_name }}{% endblock %}
+{% block content %}<h1>Admin dashboard</h1>
+<div class="stats">
+<div class="stat"><strong>{{ counts.total or 0 }}</strong><span>animals in care</span></div>
+<div class="stat"><strong>{{ counts.available or 0 }}</strong><span>available</span></div>
+<div class="stat"><strong>{{ counts.adopted or 0 }}</strong><span>adopted</span></div>
+<div class="stat"><strong>{{ counts.foster or 0 }}</strong><span>foster</span></div>
+<div class="stat"><strong>{{ counts.medical_hold or 0 }}</strong><span>medical hold</span></div>
+<div class="stat"><strong>{{ counts.pending_apps or 0 }}</strong><span>pending applications</span></div></div>
+<p><a class="btn" href="{{ url_for('admin_add_animal') }}">+ Add animal</a>
+<a class="btn btn-secondary" href="{{ url_for('dashboard') }}">Full dashboard</a>
+<a class="btn btn-outline" href="{{ url_for('adoptions_pdf') }}">Adoption report (PDF)</a></p>
+<h2>Animals</h2>
+<div class="table-wrap"><table><tr><th>Code</th><th>Name</th><th>Species</th><th>Breed</th><th>Age</th><th>Kennel</th><th>Status</th><th>Actions</th></tr>
+{% for a in animals %}<tr>
+<td>{{ a.animal_code or '—' }}</td>
+<td><a href="{{ url_for('animal_detail', animal_id=a.id) }}">{{ a.name }}</a></td>
+<td>{{ a.species | capitalize }}</td><td>{{ a.breed }}</td><td>{{ a.age_years }}</td><td>{{ a.kennel_name or '—' }}</td>
+<td><form class="inline-form" method="post" action="{{ url_for('admin_set_status', animal_id=a.id) }}">
+<input type="hidden" name="csrf_token" value="{{ csrf_token }}"><select name="status" onchange="this.form.submit()">
+{% for st in ['available','adopted','foster','medical hold'] %}<option value="{{ st }}" {% if a.status == st %}selected{% endif %}>{{ st | capitalize }}</option>{% endfor %}</select></form></td>
+<td><a class="btn-small" href="{{ url_for('admin_edit_animal', animal_id=a.id) }}">Edit</a>
+<a class="btn-small" href="{{ url_for('admin_add_medical', animal_id=a.id) }}">+ Medical</a>
+<a class="btn-small" href="{{ url_for('medical_pdf', animal_id=a.id) }}">PDF</a>
+<form class="inline-form" method="post" action="{{ url_for('admin_delete_animal', animal_id=a.id) }}" onsubmit="return confirm('Delete {{ a.name }} and all its records and applications?');">
+<input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="btn btn-small btn-danger" type="submit">Delete</button></form></td></tr>{% endfor %}</table></div>
+<h2>Adoption applications</h2>
+{% if applications %}<div class="table-wrap"><table><tr><th>Applicant</th><th>Animal</th><th>Applied on</th><th>Status</th><th>Actions</th></tr>
+{% for ap in applications %}<tr>
+<td>{{ ap.applicant_name }} <span class="hint">({{ ap.user_name }}, {{ ap.phone }})</span><br><span class="hint">{{ ap.address }}</span><br><span class="hint">“{{ ap.reason }}”</span></td>
+<td><a href="{{ url_for('animal_detail', animal_id=ap.animal_id) }}">{{ ap.animal_name }}</a> <span class="hint">({{ ap.species | capitalize }})</span></td>
+<td>{{ ap.created_at[:10] }}</td><td><span class="badge app-{{ ap.status }}">{{ ap.status }}</span></td>
+<td>{% if ap.status == 'pending' %}
+<form class="inline-form" method="post" action="{{ url_for('admin_approve_application', app_id=ap.id) }}">
+<input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="btn btn-small btn-secondary" type="submit">Approve</button></form>
+<form class="inline-form" method="post" action="{{ url_for('admin_reject_application', app_id=ap.id) }}">
+<input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="btn btn-small btn-danger" type="submit">Reject</button></form>{% endif %}
+{% if ap.status == 'approved' %}<a class="btn-small" href="{{ url_for('contract_create', app_id=ap.id) }}">Create contract</a>{% endif %}
+<form class="inline-form" method="post" action="{{ url_for('admin_delete_application', app_id=ap.id) }}" onsubmit="return confirm('Delete this application?');">
+<input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="btn btn-small btn-danger" type="submit">Delete</button></form></td></tr>{% endfor %}</table></div>
+{% else %}<p>No applications yet.</p>{% endif %}
+<h2>Staff &amp; volunteers <a class="btn btn-small" href="{{ url_for('admin_add_staff') }}">+ Add member</a></h2>
+<div class="table-wrap"><table><tr><th>Name</th><th>Role</th><th>Phone</th><th>Email</th><th>Shift</th><th>Status</th><th>Type</th><th>Actions</th></tr>
+{% for m in staff %}<tr><td>{{ m.name }}</td><td>{{ m.role }}</td><td>{{ m.phone }}</td><td>{{ m.email or '—' }}</td><td>{{ m.shift }}</td><td>{{ m.status or 'active' }}</td><td>{{ 'Volunteer' if m.is_volunteer else 'Staff' }}</td>
+<td><a class="btn-small" href="{{ url_for('admin_edit_staff', staff_id=m.id) }}">Edit</a>
+<form class="inline-form" method="post" action="{{ url_for('admin_delete_staff', staff_id=m.id) }}" onsubmit="return confirm('Remove {{ m.name }} from the team?');">
+<input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="btn btn-small btn-danger" type="submit">Remove</button></form></td></tr>{% endfor %}</table></div>
+{% endblock %}

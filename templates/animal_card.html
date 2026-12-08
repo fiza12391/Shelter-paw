@@ -1,0 +1,12 @@
+<div class="card">
+{% if animal.photo_filename %}<img src="{{ url_for('uploaded_file', filename=animal.photo_filename) }}" alt="{{ animal.name }}">{% endif %}
+<div class="card-body">
+<span class="badge species">{{ animal.species | capitalize }}</span>
+<span class="badge status-{{ animal.status | replace(' ', '-') }}">{{ animal.status }}</span>
+{% if animal.animal_code %}<span class="hint">{{ animal.animal_code }}</span>{% endif %}
+<h3><a href="{{ url_for('animal_detail', animal_id=animal.id) }}">{{ animal.name }}</a></h3>
+<p class="meta">{{ animal.breed }} · {{ animal.age_years }} yr{{ 's' if animal.age_years != 1 }} · {{ animal.gender }}</p>
+<p class="meta">Health: {{ animal.health_status }} · {{ animal.vaccination_status | capitalize }}</p>
+<p>{{ animal.description[:120] }}{% if animal.description|length > 120 %}…{% endif %}</p>
+<a class="btn btn-small" href="{{ url_for('animal_detail', animal_id=animal.id) }}">View details</a>
+</div></div>

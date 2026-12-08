@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% block title %}Users &amp; Roles{% endblock %}
+{% block content %}<h1>Users &amp; roles</h1>
+<form class="filters" method="get" action="{{ url_for('users_list') }}">
+<label>Search<input type="text" name="q" value="{{ q }}" placeholder="Name or email…"></label>
+<button class="btn" type="submit">Search</button></form>
+{% if rows %}<div class="table-wrap"><table><tr><th>Name</th><th>Email</th><th>Role</th><th>Change role</th></tr>
+{% for u in rows %}<tr><td>{{ u.name }}</td><td>{{ u.email }}</td><td>{{ labels[u.role] if u.role in labels else u.role }}</td>
+<td><form class="inline-form" method="post" action="{{ url_for('user_set_role', uid=u.id) }}">
+<input type="hidden" name="csrf_token" value="{{ csrf_token }}"><select name="role">{% for r in roles %}<option value="{{ r }}" {% if u.role == r %}selected{% endif %}>{{ labels[r] }}</option>{% endfor %}</select>
+<button class="btn btn-small" type="submit">Set role</button></form></td></tr>{% endfor %}</table></div>
+<div class="pagination">{% if page > 1 %}<a href="{{ url_for('users_list', q=q, page=page-1) }}">← Previous</a>{% endif %}
+<span class="current">Page {{ page }} of {{ pages }}</span>
+{% if page < pages %}<a href="{{ url_for('users_list', q=q, page=page+1) }}">Next →</a>{% endif %}</div>
+{% else %}<div class="empty">No users found.</div>{% endif %}{% endblock %}

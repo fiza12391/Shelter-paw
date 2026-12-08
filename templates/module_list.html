@@ -1,0 +1,48 @@
+{% extends "base.html" %}{% block title %}{{ mod.title }}{% endblock %}
+{% block content %}<h1>{{ mod.title }}</h1>
+{% if slug == 'donations' %}<div class="stats"><div class="stat"><strong>PKR {{ donation_total | int }}</strong><span>total donations</span></div></div>
+<div class="panel"><h2>Donor history</h2>{% for d in donor_totals %}<p>{{ d.name }} — PKR {{ d.total | int }} across {{ d.n }} donation{{ 's' if d.n != 1 }}</p>{% endfor %}</div>{% endif %}
+{% if slug == 'finances' %}<div class="stats">
+<div class="stat"><strong>PKR {{ fin_total.income | int }}</strong><span>total income</span></div>
+<div class="stat"><strong>PKR {{ fin_total.expense | int }}</strong><span>total expenses</span></div>
+<div class="stat"><strong>PKR {{ (fin_total.income - fin_total.expense) | int }}</strong><span>net</span></div></div>{% endif %}
+<form class="filters" method="get" action="{{ url_for('module_list', slug=slug) }}">
+<label>Search<input type="text" name="q" value="{{ q }}" placeholder="Search…"></label>
+<label>Sort by<select name="sort">{% for c in mod.list %}<option value="{{ c }}" {% if sort==c %}selected{% endif %}>{{ c.replace('_',' ') | capitalize }}</option>{% endfor %}
+<option value="id" {% if sort=='id' %}selected{% endif %}>Newest first</option></select></label>
+<label>Direction<select name="dir"><option value="asc" {% if direction=='asc' %}selected{% endif %}>Ascending</option>
+<option value="desc" {% if direction=='desc' %}selected{% endif %}>Descending</option></select></label>
+<button class="btn" type="submit">Apply</button>
+{% if slug == 'vaccinations' %}<a class="btn btn-outline" href="{{ url_for('module_list', slug=slug, filter='due') }}">Due soon</a>
+<a class="btn btn-outline" href="{{ url_for('module_list', slug=slug, filter='overdue') }}">Overdue</a>{% endif %}
+{% if slug == 'inventory' %}<a class="btn btn-outline" href="{{ url_for('module_list', slug=slug, filter='low') }}">Low stock only</a>{% endif %}
+{% if slug == 'critical' %}<a class="btn btn-outline" href="{{ url_for('module_list', slug=slug, filter='open') }}">Open cases</a>{% endif %}
+</form>
+{% if can_edit %}<p><a class="btn" href="{{ url_for('module_add', slug=slug) }}">+ Add record</a></p>{% endif %}
+{% if rows %}<p class="hint">{{ total }} record{{ 's' if total != 1 }}.</p>
+<div class="table-wrap"><table><tr>{% for c in mod.list %}<th>{{ c.replace('_',' ') | capitalize }}</th>{% endfor %}{% if can_edit %}<th>Actions</th>{% endif %}</tr>
+{% for r in rows %}<tr>
+{% for c in mod.list %}<td>
+{% if c == 'animal_name' and r['animal_id'] is defined %}<a href="{{ url_for('animal_detail', animal_id=r['animal_id']) }}">{{ r[c] }}</a>
+{% elif c == 'quantity' and slug == 'inventory' %}{{ r[c] }} {% if r[c] <= r['low_threshold'] %}<span class="badge low">LOW</span>{% endif %}
+{% elif c == 'status' %}<span class="badge {{ r[c] }}">{{ r[c] }}</span>
+{% elif c == 'severity' %}<span class="badge {{ r[c] }}">{{ r[c] }}</span>
+{% elif c == 'amount' %}PKR {{ r[c] | int }}
+{% elif c == 'active' %}{{ 'Yes' if r[c] else 'No' }}
+{% else %}{{ r[c] if r[c] is not none else '—' }}{% endif %}</td>{% endfor %}
+{% if can_edit %}<td>
+<a class="btn-small" href="{{ url_for('module_edit', slug=slug, rid=r.id) }}">Edit</a>
+{% if slug == 'vaccinations' and r.status == 'scheduled' %}
+<form class="inline-form" method="post" action="{{ url_for('vacc_mark', slug=slug, rid=r.id) }}">
+<input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="btn btn-small btn-secondary" type="submit">Mark given</button></form>{% endif %}
+<form class="inline-form" method="post" action="{{ url_for('module_delete', slug=slug, rid=r.id) }}" onsubmit="return confirm('Delete this record?');">
+<input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="btn btn-small btn-danger" type="submit">Delete</button></form></td>{% endif %}</tr>
+{% if slug == 'lost-found' and hints %}{% set h = hints[loop.index0] %}{% if h %}<tr><td colspan="{{ mod.list|length + 1 }}">
+<strong>Matching hints:</strong> {% for m in h %}#{{ m.id }} {{ m.report_type }} {{ m.species }} ({{ m.breed or '?' }}) at {{ m.location }} — {{ m.reporter_name }} {{ m.reporter_phone or '' }}. {% endfor %}
+</td></tr>{% endif %}{% endif %}
+{% endfor %}</table></div>
+<div class="pagination">{% if page > 1 %}<a href="{{ url_for('module_list', slug=slug, q=q, sort=sort, dir=direction, page=page-1) }}">← Previous</a>{% endif %}
+<span class="current">Page {{ page }} of {{ pages }}</span>
+{% if page < pages %}<a href="{{ url_for('module_list', slug=slug, q=q, sort=sort, dir=direction, page=page+1) }}">Next →</a>{% endif %}</div>
+{% else %}<div class="empty">No records yet. {% if can_edit %}<a href="{{ url_for('module_add', slug=slug) }}">Add the first one</a>.{% endif %}</div>{% endif %}
+{% endblock %}

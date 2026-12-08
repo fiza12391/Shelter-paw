@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% block title %}Add Medical Record — {{ animal.name }}{% endblock %}
+{% block content %}<h1>Add medical record for {{ animal.name }}</h1><p class="hint">{{ animal.breed }} · {{ animal.health_status }}</p>
+<form class="form" method="post" action="{{ url_for('admin_add_medical', animal_id=animal.id) }}">
+<input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+<label>Date<input type="date" name="record_date" required></label>
+<label>Treatment<input type="text" name="treatment" placeholder="e.g. Rabies vaccination" required></label>
+<label>Vet<input type="text" name="vet" placeholder="e.g. Dr. Sana Iqbal" required></label>
+<label>Linked vet (optional)<select name="vet_id"><option value="">— none —</option>{% for v in vets %}<option value="{{ v.id }}">{{ v.name }} ({{ v.specialization or '' }})</option>{% endfor %}</select></label>
+<label>Notes<textarea name="notes" rows="3"></textarea></label>
+<button class="btn" type="submit">Add record</button>
+<a class="btn btn-outline" href="{{ url_for('animal_detail', animal_id=animal.id) }}">Cancel</a></form>{% endblock %}

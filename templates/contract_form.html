@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% block title %}Create Adoption Contract{% endblock %}
+{% block content %}<h1>Create adoption contract</h1>
+<p><strong>Animal:</strong> {{ app_row.animal_name }} ({{ app_row.species }}, {{ app_row.breed }})</p>
+<p><strong>Adopter:</strong> {{ app_row.adopter_name }} — {{ app_row.adopter_email }} · {{ app_row.phone }}</p>
+<p><strong>Adoption fee:</strong> PKR {{ fee }}</p>
+<form class="form" method="post" action="{{ url_for('contract_create', app_id=app_row.id) }}">
+<input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+<label>Contract terms<textarea name="terms" rows="8" required>{{ terms }}</textarea></label>
+<label>Signed date<input type="date" name="signed_date"></label>
+<button class="btn" type="submit">Create &amp; sign contract</button>
+<a class="btn btn-outline" href="{{ url_for('admin') }}">Cancel</a></form>{% endblock %}
